@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portuguese R Pronunciation Lab for Foreigners</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f8fafc;
+        }
+        @keyframes pulse-red {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.8; }
+        }
+        .animate-recording {
+            animation: pulse-red 1.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+                    R
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900 leading-tight">Laboratório de Pronúncia: O Som do "R"</h1>
+                    <p class="text-xs text-slate-500 font-medium">Portuguese "R" Sounds • Practice Lab for Foreign Learners</p>
+                </div>
+            </div>
+
+            <!-- View Mode Toggle -->
+            <div class="flex items-center space-x-2">
+                <button id="btn-practice-mode" onclick="setMode('practice')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white transition-all shadow-sm">
+                    🎯 Practice Mode
+                </button>
+                <button id="btn-grid-mode" onclick="setMode('grid')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                    📚 View All 42 Words
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 py-8 w-full flex-grow">
+
+        <!-- CATEGORY EXPLANATION BANNER -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-rose-800 block mb-1">1. R Inicial (R-)</span>
+                    <p class="text-[11px] text-rose-900 leading-relaxed">Strong throat sound (like English "H" in <i>hotel</i> or <i>house</i>).</p>
+                </div>
+            </div>
+            <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-purple-800 block mb-1">2. R Duplo (-RR-)</span>
+                    <p class="text-[11px] text-purple-900 leading-relaxed">Strong throat sound between vowels. Never at the start of a word!</p>
+                </div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 block mb-1">3. R Brando (-R-)</span>
+                    <p class="text-[11px] text-amber-900 leading-relaxed">Soft tap with tongue tip against roof of mouth (like US "tt" in <i>water</i>).</p>
+                </div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 rounded-2xl p-3 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-blue-800 block mb-1">4. R Final/Consoante</span>
+                    <p class="text-[11px] text-blue-900 leading-relaxed">At end of syllable/word. Soft throat exhale or light tongue tap.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRACTICE MODE SECTION -->
+        <div id="practice-view" class="space-y-6">
+            
+            <!-- Progress Header -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center space-x-3">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Filter:</span>
+                    <select id="category-filter" onchange="filterCategory(this.value)" class="text-xs font-semibold bg-slate-100 border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="all">All 42 Words</option>
+                        <option value="r-inicial">🦁 1. R no Início (10 words)</option>
+                        <option value="rr-duplo">🐯 2. R Duplo - RR (10 words)</option>
+                        <option value="r-brando">🦜 3. R Brando / Entre Vogais (12 words)</option>
+                        <option value="r-consoante">🧱 4. R Final / Antes de Consoante (10 words)</option>
+                    </select>
+                </div>
+                
+                <div class="flex items-center space-x-3 w-full md:w-1/2">
+                    <span id="progress-counter" class="text-xs font-bold text-slate-600 whitespace-nowrap">Palavra 1 de 42</span>
+                    <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden border border-slate-200">
+                        <div id="progress-bar" class="bg-emerald-600 h-full transition-all duration-300" style="width: 2.3%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIN FLASHCARD -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 md:p-10 text-center relative overflow-hidden">
+                
+                <!-- Category Badge -->
+                <div class="mb-4">
+                    <span id="card-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase bg-rose-100 text-rose-800 border border-rose-200">
+                        🦁 R INICIAL (Strong)
+                    </span>
+                </div>
+
+                <!-- Word Display -->
+                <div class="my-6">
+                    <h2 id="card-word" class="text-5xl md:text-7xl font-black text-slate-900 tracking-tight transition-all">
+                        Rato
+                    </h2>
+                    <p id="card-translation" class="text-slate-500 text-base md:text-lg font-medium mt-1">
+                        "Rat / Mouse" • /ˈʁa.tu/
+                    </p>
+                </div>
+
+                <!-- Native Audio Playback Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3 my-6">
+                    <button onclick="playNativeSpeech()" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold px-5 py-3 rounded-2xl shadow-lg transition-all">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                        </svg>
+                        <span>Ouvir Pronúncia Nativa (PT-BR)</span>
+                    </button>
+
+                    <button onclick="playNativeSpeech(0.65)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold px-3 py-3 rounded-2xl border border-emerald-200 transition-all text-xs" title="Listen in slow motion">
+                        🐢 Lento (0.65x)
+                    </button>
+                </div>
+
+                <!-- RECORDING INTERFACE -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 my-6 text-center max-w-xl mx-auto">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Sua Gravação / Your Voice Record</h3>
+                    
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button id="btn-start-rec" onclick="startRecording()" class="inline-flex items-center space-x-2 bg-rose-600 hover:bg-rose-700 text-white font-bold px-4 py-2.5 rounded-xl shadow transition-all active:scale-95">
+                            <span class="w-3 h-3 bg-white rounded-full inline-block"></span>
+                            <span>Iniciar Gravação</span>
+                        </button>
+
+                        <button id="btn-stop-rec" onclick="stopRecording()" disabled class="inline-flex items-center space-x-2 bg-slate-300 text-slate-500 font-bold px-4 py-2.5 rounded-xl transition-all cursor-not-allowed">
+                            <span class="w-3 h-3 bg-slate-500 rounded-sm inline-block"></span>
+                            <span>Finalizar Gravação</span>
+                        </button>
+
+                        <button id="btn-play-rec" onclick="playStudentAudio()" disabled class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl shadow transition-all disabled:opacity-40 disabled:hover:bg-indigo-600 disabled:cursor-not-allowed">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Ouvir Minha Gravação</span>
+                        </button>
+                    </div>
+
+                    <audio id="student-audio-player" class="hidden"></audio>
+
+                    <!-- Speech Recognition Status Box -->
+                    <div id="rec-status-container" class="mt-4 pt-3 border-t border-slate-200 text-left hidden">
+                        <div class="flex items-center justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-500">Reconhecimento de Fala (Speech Recognition):</span>
+                            <span id="analysis-score-badge" class="px-2 py-0.5 rounded text-[10px] uppercase font-extrabold bg-slate-200 text-slate-700">Aguardando</span>
+                        </div>
+                        <p id="speech-transcript" class="text-sm font-bold text-slate-800 bg-white p-2.5 rounded-lg border border-slate-200 italic">
+                            "Aperte em 'Iniciar Gravação' e diga a palavra..."
+                        </p>
+                    </div>
+                </div>
+
+                <!-- HINT BOX IN ENGLISH/PORTUGUESE -->
+                <div class="text-left bg-amber-50/80 border border-amber-200 rounded-2xl p-4 my-4">
+                    <button onclick="toggleHint()" class="flex items-center justify-between w-full text-xs font-bold text-amber-900">
+                        <span class="flex items-center gap-1.5">💡 Pronunciation Tip / Dica de Articulação</span>
+                        <span id="hint-toggle-icon" class="text-amber-700">▼</span>
+                    </button>
+                    <div id="hint-content" class="mt-2 text-xs text-amber-950 leading-relaxed font-medium">
+                        <!-- Hint text inserted dynamically -->
+                    </div>
+                </div>
+
+                <!-- NAVIGATION BUTTONS -->
+                <div class="flex items-center justify-between gap-2 pt-4 border-t border-slate-100">
+                    <button onclick="prevWord()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all flex items-center gap-1">
+                        ‹ Anterior
+                    </button>
+                    
+                    <button onclick="skipWord()" class="px-3 py-2 text-slate-400 hover:text-slate-600 text-xs font-bold transition-all">
+                        ⏩ Pular Palavra
+                    </button>
+
+                    <button onclick="nextWord()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition-all shadow flex items-center gap-1 active:scale-95">
+                        Próxima Palavra ›
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- GRID VIEW FOR ALL 42 WORDS -->
+        <div id="grid-view" class="hidden space-y-6">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Todas as 42 Palavras do Laboratório</h3>
+                    <p class="text-xs text-slate-500">Clique em qualquer palavra para praticar individualmente.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="filterGrid('all')" class="px-3 py-1 text-xs font-bold rounded-lg bg-emerald-600 text-white">Todas (42)</button>
+                    <button onclick="filterGrid('r-inicial')" class="px-3 py-1 text-xs font-bold rounded-lg bg-rose-100 text-rose-800">R Inicial (10)</button>
+                    <button onclick="filterGrid('rr-duplo')" class="px-3 py-1 text-xs font-bold rounded-lg bg-purple-100 text-purple-800">RR Duplo (10)</button>
+                    <button onclick="filterGrid('r-brando')" class="px-3 py-1 text-xs font-bold rounded-lg bg-amber-100 text-amber-800">R Brando (12)</button>
+                    <button onclick="filterGrid('r-consoante')" class="px-3 py-1 text-xs font-bold rounded-lg bg-blue-100 text-blue-800">R Final/Consoante (10)</button>
+                </div>
+            </div>
+
+            <div id="words-grid-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                <!-- Grid items generated dynamically -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-4xl mx-auto px-4 text-center text-xs text-slate-400 font-medium">
+            Laboratório Interativo de Pronúncia do Português • Desenvolvido para Alunos Estrangeiros (PLE)
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Full list of 42 Portuguese Words with IPA, English translations, and hints
+        const wordsData = [
+            // --- CATEGORIA 1: R NO INÍCIO DA PALAVRA (R- Strong Throat Sound) - 10 palavras ---
+            { id: 1, word: "Rato", ipa: "/ˈʁa.tu/", translation: "Rat / Mouse", type: "r-inicial", subcat: "Início de palavra", hint: "STRONG R: Starts at the back of your throat. Sounds like the English 'H' in 'hotel' or 'house'. Do not vibrate your tongue tip!" },
+            { id: 2, word: "Rua", ipa: "/ˈʁu.ɐ/", translation: "Street", type: "r-inicial", subcat: "Início de palavra", hint: "STRONG R: Breathe air out from your throat before saying 'ua'. Similar to English 'who-ah'." },
+            { id: 3, word: "Rio", ipa: "/ˈʁi.u/", translation: "River", type: "r-inicial", subcat: "Início de palavra", hint: "STRONG R: Start with a throat exhale ('H' sound) followed by 'ee-oh'." },
+            { id: 4, word: "Roupa", ipa: "/ˈʁo.pɐ/", translation: "Clothes", type: "r-inicial", subcat: "Início de palavra", hint: "STRONG R: Throat airflow sound + 'oh-pah'." },
+            { id: 5, word: "Rei", ipa: "/ˈʁe.j/", translation: "King", type: "r-inicial", subcat: "Início de palavra", hint: "STRONG R: Soft throat breath + 'ay'." },
+            { id: 6, word: "Riso", ipa: "/ˈʁi.zu/", translation: "Laughter", type: "r-inicial", subcat: "Início de palavra", hint: "STRONG R: Throat 'H' sound + 'ee-zoo'." },
+            { id: 7, word: "Rosa", ipa: "/ˈʁɔ.zɐ/", translation: "Rose / Pink", type: "r-inicial", subcat: "Início de palavra", hint: "STRONG R: Open 'O' vowel preceded by a throat exhale." },
+            { id: 8, word: "Rádio", ipa: "/ˈʁa.dʒi.u/", translation: "Radio", type: "r-inicial", subcat: "Início de palavra", hint: "STRONG R: Throat sound on the 'R-a-', followed by 'djee-oh'." },
+            { id: 9, word: "Rápido", ipa: "/ˈʁa.pi.du/", translation: "Fast / Quick", type: "r-inicial", subcat: "Início de palavra", hint: "STRONG R: Strong throat air release on the first syllable 'Rá-'." },
+            { id: 10, word: "Rocha", ipa: "/ˈʁɔ.ʃɐ/", translation: "Rock / Cliff", type: "r-inicial", subcat: "Início de palavra", hint: "STRONG R: Throat sound followed by 'oh-shah'." },
+
+            // --- CATEGORIA 2: DUPLO R (-RR- Strong Throat Sound between vowels) - 10 palavras ---
+            { id: 11, word: "Carro", ipa: "/ˈka.ʁu/", translation: "Car", type: "rr-duplo", subcat: "Duplo R (-RR-)", hint: "DOUBLE RR: Strong throat sound between vowels. Compare with 'Caro' (expensive)! 'Carro' has a throat 'H' sound." },
+            { id: 12, word: "Arranha", ipa: "/ɐ.ˈʁɐ̃.ɲɐ/", translation: "Scratches / Scrapes", type: "rr-duplo", subcat: "Duplo R (-RR-)", hint: "DOUBLE RR: Throat sound in the middle. Pair contrast: 'Arranha' (scratches) vs 'Aranha' (spider)." },
+            { id: 13, word: "Cachorro", ipa: "/ka.ˈʃo.ʁu/", translation: "Dog", type: "rr-duplo", subcat: "Duplo R (-RR-)", hint: "DOUBLE RR: 'Cah-shaw-hoo'. The double R in the middle is pronounced strongly in the throat." },
+            { id: 14, word: "Morro", ipa: "/ˈmɔ.ʁu/", translation: "Hill / I die", type: "rr-duplo", subcat: "Duplo R (-RR-)", hint: "DOUBLE RR: Strong throat breath. Contrast with 'Moro' (I live)." },
+            { id: 15, word: "Torra", ipa: "/ˈtɔ.ʁɐ/", translation: "Roasts / Toasts", type: "rr-duplo", subcat: "Duplo R (-RR-)", hint: "DOUBLE RR: Throat sound between vowels. Contrast with 'Tora' (log)." },
+            { id: 16, word: "Garrafa", ipa: "/ɡa.ˈʁa.fɐ/", translation: "Bottle", type: "rr-duplo", subcat: "Duplo R (-RR-)", hint: "DOUBLE RR: Throat sound on the middle syllable '-rra-'." },
+            { id: 17, word: "Ferro", ipa: "/ˈfɛ.ʁu/", translation: "Iron / Metal", type: "rr-duplo", subcat: "Duplo R (-RR-)", hint: "DOUBLE RR: Open 'E' + strong throat sound." },
+            { id: 18, word: "Correr", ipa: "/ko.ˈʁeʁ/", translation: "To run", type: "rr-duplo", subcat: "Duplo R (-RR-)", hint: "DOUBLE RR + FINAL R: Double R in the middle is a throat sound. The final R is also soft throat breath." },
+            { id: 19, word: "Terra", ipa: "/ˈtɛ.ʁɐ/", translation: "Earth / Land", type: "rr-duplo", subcat: "Duplo R (-RR-)", hint: "DOUBLE RR: Open 'E' + strong throat sound '-rra'." },
+            { id: 20, word: "Barro", ipa: "/ˈba.ʁu/", translation: "Mud / Clay", type: "rr-duplo", subcat: "Duplo R (-RR-)", hint: "DOUBLE RR: Throat sound '-rhoo'. Contrast with 'Baro' (rare word)." },
+
+            // --- CATEGORIA 3: R BRANDO / INTERVOCÁLICO (-R- Soft Tap / Flap) - 12 palavras ---
+            { id: 21, word: "Caro", ipa: "/ˈka.ɾu/", translation: "Expensive", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Single quick tap of tongue tip on roof of mouth. Sounds like US English 'tt' in 'water' or 'dd' in 'ladder'." },
+            { id: 22, word: "Aranha", ipa: "/ɐ.ˈɾɐ̃.ɲɐ/", translation: "Spider", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Quick tongue tap against upper palate. Contrast with 'Arranha' (scratches)." },
+            { id: 23, word: "Barato", ipa: "/ba.ˈɾa.tu/", translation: "Cheap", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Tap the roof of your mouth lightly with the tip of your tongue on '-ra-'." },
+            { id: 24, word: "Moro", ipa: "/ˈmɔ.ɾu/", translation: "I live / reside", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Quick tongue flap. Contrast with 'Morro' (hill/I die)." },
+            { id: 25, word: "Tora", ipa: "/ˈtɔ.ɾɐ/", translation: "Log / Timber", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Quick tongue tap. Contrast with 'Torra' (roasts)." },
+            { id: 26, word: "Para", ipa: "/ˈpa.ɾɐ/", translation: "For / Stops", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Very short single tongue tap between the 'a' vowels." },
+            { id: 27, word: "Amarelo", ipa: "/a.ma.ˈɾɛ.lu/", translation: "Yellow", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Light tap on the tönic syllable '-ré-'." },
+            { id: 28, word: "Garota", ipa: "/ɡa.ˈɾo.tɐ/", translation: "Girl", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Quick tongue tap on '-ro-'." },
+            { id: 29, word: "Coração", ipa: "/ko.ɾa.ˈsɐ̃w̃/", translation: "Heart", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Single tongue tap on '-ra-' followed by nasal '-ção'." },
+            { id: 30, word: "Arara", ipa: "/a.ˈɾa.ɾɐ/", translation: "Macaw (Bird)", type: "r-brando", subcat: "Um R entre vogais", hint: "DOUBLE SOFT TAP: Two soft single R taps in the same word! 'Ah-rah-rah'." },
+            { id: 31, word: "Parede", ipa: "/pa.ˈɾe.dʒi/", translation: "Wall", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Tongue tap on '-re-'." },
+            { id: 32, word: "Cadeira", ipa: "/ka.ˈde.j.ɾɐ/", translation: "Chair", type: "r-brando", subcat: "Um R entre vogais", hint: "SOFT R (TAP): Light tongue tap before the final '-a'." },
+
+            // --- CATEGORIA 4: R EM FINAL DE SÍLABA / ANTES DE CONSOANTE - 10 palavras ---
+            { id: 33, word: "Carne", ipa: "/ˈkaʁ.ni/", translation: "Meat / Beef", type: "r-consoante", subcat: "Antes de consoante", hint: "SYLLABLE-FINAL R: Before a consonant. In most of Brazil (Rio/Northeast), it's a soft throat breath ('kah-nee'). In São Paulo inland, it's a retroflex 'R'." },
+            { id: 34, word: "Porta", ipa: "/ˈpɔʁ.tɐ/", translation: "Door", type: "r-consoante", subcat: "Antes de consoante", hint: "SYLLABLE-FINAL R: Exhale softly from throat before the 't' sound." },
+            { id: 35, word: "Carta", ipa: "/ˈkaʁ.tɐ/", translation: "Letter / Card", type: "r-consoante", subcat: "Antes de consoante", hint: "SYLLABLE-FINAL R: Gentle throat sound before the 't'." },
+            { id: 36, word: "Amor", ipa: "/a.ˈmoʁ/", translation: "Love", type: "r-consoante", subcat: "Final de palavra", hint: "WORD-FINAL R: In standard Brazilian Portuguese, final R is soft breath from throat or almost silent." },
+            { id: 37, word: "Falar", ipa: "/fa.ˈlaʁ/", translation: "To speak", type: "r-consoante", subcat: "Final de palavra", hint: "WORD-FINAL R: Verb endings ending in -ar have a very light, soft throat sound." },
+            { id: 38, word: "Barco", ipa: "/ˈbaʁ.ku/", translation: "Boat", type: "r-consoante", subcat: "Antes de consoante", hint: "SYLLABLE-FINAL R: Soft exhale before the 'k' sound." },
+            { id: 39, word: "Comer", ipa: "/ko.ˈmeʁ/", translation: "To eat", type: "r-consoante", subcat: "Final de palavra", hint: "WORD-FINAL R: Soft throat breath at the end of the verb." },
+            { id: 40, word: "Forte", ipa: "/ˈfɔʁ.tʒi/", translation: "Strong", type: "r-consoante", subcat: "Antes de consoante", hint: "SYLLABLE-FINAL R: Soft throat breath on '-or-'." },
+            { id: 41, word: "Tarde", ipa: "/ˈtaʁ.dʒi/", translation: "Afternoon / Late", type: "r-consoante", subcat: "Antes de consoante", hint: "SYLLABLE-FINAL R: Soft exhale before the 'd' sound." },
+            { id: 42, word: "Parque", ipa: "/ˈpaʁ.ki/", translation: "Park", type: "r-consoante", subcat: "Antes de consoante", hint: "SYLLABLE-FINAL R: Soft throat breath before the 'qu' (k) sound." }
+        ];
+
+        // State Management
+        let currentFilteredList = [...wordsData];
+        let currentIndex = 0;
+        let isRecording = false;
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let recordedAudioBlob = null;
+        let recordedAudioUrl = null;
+        let speechRecognition = null;
+        let userTranscript = "";
+
+        // UI Elements
+        const cardWord = document.getElementById('card-word');
+        const cardTranslation = document.getElementById('card-translation');
+        const cardBadge = document.getElementById('card-badge');
+        const hintContent = document.getElementById('hint-content');
+        const progressCounter = document.getElementById('progress-counter');
+        const progressBar = document.getElementById('progress-bar');
+        
+        const btnStartRec = document.getElementById('btn-start-rec');
+        const btnStopRec = document.getElementById('btn-stop-rec');
+        const btnPlayRec = document.getElementById('btn-play-rec');
+        const studentAudioPlayer = document.getElementById('student-audio-player');
+        
+        const recStatusContainer = document.getElementById('rec-status-container');
+        const speechTranscriptEl = document.getElementById('speech-transcript');
+        const analysisScoreBadge = document.getElementById('analysis-score-badge');
+
+        // Initialize Speech Recognition for Portuguese (pt-BR)
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            speechRecognition = new SpeechRecognition();
+            speechRecognition.lang = 'pt-BR';
+            speechRecognition.continuous = false;
+            speechRecognition.interimResults = false;
+
+            speechRecognition.onresult = function(event) {
+                userTranscript = event.results[0][0].transcript;
+                speechTranscriptEl.innerText = `"${userTranscript}"`;
+                evaluateSpeech(userTranscript);
+            };
+
+            speechRecognition.onerror = function(event) {
+                console.log("Speech recognition error:", event.error);
+                if (!userTranscript) {
+                    speechTranscriptEl.innerText = "Áudio gravado com sucesso! (Reconhecimento de texto indisponível).";
+                }
+            };
+        }
+
+        // Render current word card
+        function renderCard() {
+            if (currentFilteredList.length === 0) return;
+            
+            const currentItem = currentFilteredList[currentIndex];
+            cardWord.innerText = currentItem.word;
+            cardTranslation.innerText = `"${currentItem.translation}" • ${currentItem.ipa}`;
+            hintContent.innerText = currentItem.hint;
+
+            // Reset recording UI state
+            resetRecordingState();
+
+            // Progress Update
+            progressCounter.innerText = `Palavra ${currentIndex + 1} de ${currentFilteredList.length}`;
+            const pct = ((currentIndex + 1) / currentFilteredList.length) * 100;
+            progressBar.style.width = `${pct}%`;
+
+            // Category Badge Styling
+            if (currentItem.type === 'r-inicial') {
+                cardBadge.className = "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase bg-rose-100 text-rose-800 border border-rose-300";
+                cardBadge.innerText = `🦁 1. R INICIAL (Throat Sound) • ${currentItem.subcat}`;
+            } else if (currentItem.type === 'rr-duplo') {
+                cardBadge.className = "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase bg-purple-100 text-purple-800 border border-purple-300";
+                cardBadge.innerText = `🐯 2. R DUPLO (-RR-) • ${currentItem.subcat}`;
+            } else if (currentItem.type === 'r-brando') {
+                cardBadge.className = "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase bg-amber-100 text-amber-800 border border-amber-300";
+                cardBadge.innerText = `🦜 3. R BRANDO (Soft Tap / Flap) • ${currentItem.subcat}`;
+            } else {
+                cardBadge.className = "inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase bg-blue-100 text-blue-800 border border-blue-300";
+                cardBadge.innerText = `🧱 4. R FINAL/CONSOANTE • ${currentItem.subcat}`;
+            }
+        }
+
+        // Play Native Pronunciation Speech (pt-BR)
+        function playNativeSpeech(rate = 0.9) {
+            const currentItem = currentFilteredList[currentIndex];
+            if (!('speechSynthesis' in window)) {
+                alert("Seu navegador não suporta síntese de voz.");
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(currentItem.word);
+            utterance.lang = 'pt-BR';
+            utterance.rate = rate;
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Recording Logic
+        async function startRecording() {
+            userTranscript = "";
+            audioChunks = [];
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+
+                mediaRecorder.ondataavailable = event => {
+                    if (event.data.size > 0) {
+                        audioChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    recordedAudioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    recordedAudioUrl = URL.createObjectURL(recordedAudioBlob);
+                    studentAudioPlayer.src = recordedAudioUrl;
+                    btnPlayRec.disabled = false;
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+
+                // UI updates
+                btnStartRec.disabled = true;
+                btnStartRec.classList.add('opacity-50', 'cursor-not-allowed');
+                btnStopRec.disabled = false;
+                btnStopRec.className = "inline-flex items-center space-x-2 bg-red-600 text-white font-bold px-4 py-2.5 rounded-xl shadow animate-recording active:scale-95 cursor-pointer";
+                
+                recStatusContainer.classList.remove('hidden');
+                speechTranscriptEl.innerText = "🎙️ Ouvindo... Diga a palavra agora!";
+                analysisScoreBadge.className = "px-2 py-0.5 rounded text-[10px] uppercase font-extrabold bg-amber-100 text-amber-800";
+                analysisScoreBadge.innerText = "Gravando...";
+
+                if (speechRecognition) {
+                    try { speechRecognition.start(); } catch(e) {}
+                }
+
+            } catch (err) {
+                alert("Microphone permission denied or microphone not available.");
+                console.error("Error accessing microphone:", err);
+            }
+        }
+
+        function stopRecording() {
+            if (!isRecording) return;
+
+            if (mediaRecorder && mediaRecorder.state !== "inactive") {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+            }
+
+            if (speechRecognition) {
+                try { speechRecognition.stop(); } catch(e) {}
+            }
+
+            isRecording = false;
+
+            btnStartRec.disabled = false;
+            btnStartRec.classList.remove('opacity-50', 'cursor-not-allowed');
+            btnStopRec.disabled = true;
+            btnStopRec.className = "inline-flex items-center space-x-2 bg-slate-300 text-slate-500 font-bold px-4 py-2.5 rounded-xl transition-all cursor-not-allowed";
+        }
+
+        function playStudentAudio() {
+            if (recordedAudioUrl) {
+                studentAudioPlayer.play();
+            }
+        }
+
+        function evaluateSpeech(transcript) {
+            const targetWord = currentFilteredList[currentIndex].word.toLowerCase().trim();
+            const cleanTranscript = transcript.toLowerCase().trim();
+
+            if (cleanTranscript.includes(targetWord) || targetWord.includes(cleanTranscript)) {
+                analysisScoreBadge.className = "px-2 py-0.5 rounded text-[10px] uppercase font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300";
+                analysisScoreBadge.innerText = "🎯 Excelente Pronúncia!";
+            } else {
+                analysisScoreBadge.className = "px-2 py-0.5 rounded text-[10px] uppercase font-extrabold bg-amber-100 text-amber-800 border border-amber-300";
+                analysisScoreBadge.innerText = "👂 Compare seu áudio com o nativo";
+            }
+        }
+
+        function resetRecordingState() {
+            if (isRecording) {
+                stopRecording();
+            }
+            btnPlayRec.disabled = true;
+            recordedAudioUrl = null;
+            recStatusContainer.classList.add('hidden');
+            speechTranscriptEl.innerText = "";
+        }
+
+        // Navigation
+        function nextWord() {
+            if (currentIndex < currentFilteredList.length - 1) {
+                currentIndex++;
+                renderCard();
+            } else {
+                alert("🎉 Parabéns! Você completou todas as palavras deste grupo!");
+                currentIndex = 0;
+                renderCard();
+            }
+        }
+
+        function prevWord() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderCard();
+            }
+        }
+
+        function skipWord() {
+            nextWord();
+        }
+
+        function filterCategory(type) {
+            if (type === 'all') {
+                currentFilteredList = [...wordsData];
+            } else {
+                currentFilteredList = wordsData.filter(item => item.type === type);
+            }
+            currentIndex = 0;
+            renderCard();
+        }
+
+        function toggleHint() {
+            const hintContent = document.getElementById('hint-content');
+            const icon = document.getElementById('hint-toggle-icon');
+            if (hintContent.classList.contains('hidden')) {
+                hintContent.classList.remove('hidden');
+                icon.innerText = "▲";
+            } else {
+                hintContent.classList.add('hidden');
+                icon.innerText = "▼";
+            }
+        }
+
+        // Mode Switching
+        function setMode(mode) {
+            const practiceView = document.getElementById('practice-view');
+            const gridView = document.getElementById('grid-view');
+            const btnPractice = document.getElementById('btn-practice-mode');
+            const btnGrid = document.getElementById('btn-grid-mode');
+
+            if (mode === 'practice') {
+                practiceView.classList.remove('hidden');
+                gridView.classList.add('hidden');
+                btnPractice.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white transition-all shadow-sm";
+                btnGrid.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all";
+            } else {
+                practiceView.classList.add('hidden');
+                gridView.classList.remove('hidden');
+                btnGrid.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 text-white transition-all shadow-sm";
+                btnPractice.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all";
+                renderGrid('all');
+            }
+        }
+
+        // Grid View Builder
+        function renderGrid(filterType = 'all') {
+            const container = document.getElementById('words-grid-container');
+            container.innerHTML = "";
+
+            const filtered = filterType === 'all' ? wordsData : wordsData.filter(w => w.type === filterType);
+
+            filtered.forEach(item => {
+                let badgeStyle = "bg-rose-100 text-rose-800";
+                let label = "R INICIAL";
+                if (item.type === 'rr-duplo') {
+                    badgeStyle = "bg-purple-100 text-purple-800";
+                    label = "DUPLO RR";
+                } else if (item.type === 'r-brando') {
+                    badgeStyle = "bg-amber-100 text-amber-800";
+                    label = "R BRANDO";
+                } else if (item.type === 'r-consoante') {
+                    badgeStyle = "bg-blue-100 text-blue-800";
+                    label = "R FINAL/CONSOANTE";
+                }
+
+                const card = document.createElement('div');
+                card.className = "bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between";
+                card.onclick = () => {
+                    document.getElementById('category-filter').value = 'all';
+                    currentFilteredList = [...wordsData];
+                    currentIndex = wordsData.findIndex(w => w.id === item.id);
+                    setMode('practice');
+                    renderCard();
+                };
+
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${badgeStyle}">
+                                ${label}
+                            </span>
+                            <span class="text-[10px] text-slate-400 font-bold">#${item.id}</span>
+                        </div>
+                        <h4 class="text-xl font-extrabold text-slate-900">${item.word}</h4>
+                        <p class="text-xs text-slate-500 font-medium">"${item.translation}" • ${item.ipa}</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 text-[11px] text-emerald-600 font-bold flex items-center justify-between">
+                        <span>Praticar esta palavra</span>
+                        <span>→</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterGrid(type) {
+            renderGrid(type);
+        }
+
+        // Initialize
+        renderCard();
+    </script>
+</body>
+</html>
